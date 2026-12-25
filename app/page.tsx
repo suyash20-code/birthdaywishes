@@ -1,69 +1,356 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  ArrowDown,
+  Sparkles,
+  Heart,
+  ChevronRight,
+  ChevronLeft,
+  X,
+} from "lucide-react";
+import { birthdayConfig } from "@/config/birthday";
+import { useEffect, useState } from "react";
+
+const particles = Array.from({ length: 25 }, (_, i) => ({
+  id: i,
+  left: `${(i * 37 + 13) % 100}%`,
+  delay: `${(i % 8) * 0.45}s`,
+  duration: `${5 + (i % 5)}s`,
+  size: `${3 + (i % 4)}px`,
+}));
+
+export default function BirthdayPage() {
+  const scrollToGallery = () => {
+    document.getElementById("about")?.scrollIntoView({
+      behavior: "smooth",
+    });
+  };
+  const [selectedPhoto, setSelectedPhoto] = useState<number | null>(null);
+
+  const closePreview = () => setSelectedPhoto(null);
+
+  const showPrevious = () => {
+    if (selectedPhoto === null) return;
+
+    setSelectedPhoto(
+      (selectedPhoto - 1 + birthdayConfig.photos.length) %
+        birthdayConfig.photos.length,
+    );
+  };
+
+  const showNext = () => {
+    if (selectedPhoto === null) return;
+
+    setSelectedPhoto((selectedPhoto + 1) % birthdayConfig.photos.length);
+  };
+
+  useEffect(() => {
+    if (selectedPhoto === null) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closePreview();
+      if (e.key === "ArrowRight") showNext();
+      if (e.key === "ArrowLeft") showPrevious();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [selectedPhoto]);
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <main>
+      {/* HERO SECTION */}
+      <section className="hero">
+        <div className="hero-noise" />
+
+        <div className="hero-glow hero-glow-one" />
+        <div className="hero-glow hero-glow-two" />
+
+        <div className="particles">
+          {particles.map((particle) => (
+            <span
+              key={particle.id}
+              className="particle"
+              style={{
+                left: particle.left,
+                animationDelay: particle.delay,
+                animationDuration: particle.duration,
+                width: particle.size,
+                height: particle.size,
+              }}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          ))}
         </div>
-      </main>
-    </div>
+
+        <nav className="navbar">
+          <a href="#" className="brand">
+            <Sparkles size={18} />
+            <span>THE CELEBRATION</span>
+          </a>
+
+          <span className="nav-date">{birthdayConfig.dateLabel}</span>
+        </nav>
+
+        <div className="hero-content">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1 }}
+            className="hero-eyebrow"
+          >
+            <span className="eyebrow-line" />
+            A DAY WORTH CELEBRATING
+            <span className="eyebrow-line" />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.2, delay: 0.2 }}
+            className="hero-decoration"
+          >
+            ✦
+          </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.3 }}
+          >
+            Happy Birthday
+            <span>{birthdayConfig.name}</span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 25 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.6 }}
+          >
+            {birthdayConfig.description}
+          </motion.p>
+
+          <motion.button
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1 }}
+            onClick={scrollToGallery}
+            className="explore-button"
+          >
+            EXPLORE THE MEMORIES
+            <ArrowDown size={16} />
+          </motion.button>
+        </div>
+
+        <div className="hero-bottom">
+          <span>MADE WITH LOVE</span>
+          <Heart size={14} />
+          <span>JUST FOR YOU</span>
+        </div>
+
+        <div className="hero-side-text">CELEBRATING YOU · CELEBRATING LIFE</div>
+      </section>
+
+      {/* ABOUT / PHOTO GALLERY */}
+      <section className="about-section" id="about">
+        <div className="section-container">
+          <motion.div
+            initial={{ opacity: 0, y: 35 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="section-heading"
+          >
+            <span className="section-label">A COLLECTION OF MEMORIES</span>
+
+            <h2>
+              Beautiful <span>Moments.</span>
+            </h2>
+
+            <div className="heading-decoration">
+              <span />
+              ✦
+              <span />
+            </div>
+          </motion.div>
+
+          <div className="photo-grid">
+            {birthdayConfig.photos.map((photo, index) => (
+              <motion.div
+                key={photo}
+                initial={{ opacity: 0, y: 50, scale: 0.96 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: 0.8,
+                  delay: (index % 3) * 0.15,
+                }}
+                className={`photo-item photo-${index + 1}`}
+                onClick={() => setSelectedPhoto(index)}
+                role="button"
+                tabIndex={0}
+                aria-label={`View photo ${index + 1}`}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedPhoto(index);
+                  }
+                }}
+              >
+                <Image
+                  src={photo}
+                  alt={`${birthdayConfig.name} birthday memory ${index + 1}`}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="gallery-image"
+                />
+
+                <div className="photo-overlay">
+                  <Sparkles size={24} />
+                  <span>VIEW MEMORY</span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1 }}
+            className="gallery-footer"
+          >
+            <span>✦</span>
+            <p>{birthdayConfig.footerMessage}</p>
+            <span>✦</span>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="footer">
+        <p>
+          Made with <Heart size={13} fill="currentColor" /> for{" "}
+          {birthdayConfig.name}
+        </p>
+        <span>HAPPY BIRTHDAY ✦</span>
+      </footer>
+      <AnimatePresence>
+        {selectedPhoto !== null && (
+          <motion.div
+            className="photo-lightbox"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={closePreview}
+          >
+            {/* Birthday poppers */}
+            <div className="preview-poppers">
+              {Array.from({ length: 32 }).map((_, i) => (
+                <span
+                  key={i}
+                  style={{
+                    left: `${(i * 37 + 13) % 100}%`,
+                    animationDelay: `${(i % 8) * 0.08}s`,
+                    animationDuration: `${2.5 + (i % 4) * 0.4}s`,
+                  }}
+                >
+                  {["🎉", "✨", "🎊", "💛", "⭐", "🥳"][i % 6]}
+                </span>
+              ))}
+            </div>
+
+            {/* Top bar */}
+            <div className="preview-topbar">
+              <div className="preview-brand">
+                <Sparkles size={18} />
+                <span>A SPECIAL MEMORY</span>
+              </div>
+
+              <button
+                className="preview-close"
+                onClick={closePreview}
+                aria-label="Close preview"
+              >
+                <X size={24} />
+              </button>
+            </div>
+
+            {/* Previous */}
+            <button
+              className="preview-arrow preview-prev"
+              onClick={(e) => {
+                e.stopPropagation();
+                showPrevious();
+              }}
+              aria-label="Previous photo"
+            >
+              <ChevronLeft size={30} />
+            </button>
+
+            {/* Image */}
+            <motion.div
+              key={selectedPhoto}
+              className="preview-image-container"
+              initial={{ opacity: 0, scale: 0.75, y: 30 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              transition={{ duration: 0.55, ease: "easeOut" }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Image
+                src={birthdayConfig.photos[selectedPhoto]}
+                alt={`${birthdayConfig.name} birthday memory`}
+                fill
+                priority
+                sizes="90vw"
+                className="preview-image"
+              />
+
+              <div className="preview-image-glow" />
+            </motion.div>
+
+            {/* Next */}
+            <button
+              className="preview-arrow preview-next"
+              onClick={(e) => {
+                e.stopPropagation();
+                showNext();
+              }}
+              aria-label="Next photo"
+            >
+              <ChevronRight size={30} />
+            </button>
+
+            {/* Bottom details */}
+            <div className="preview-bottom">
+              <span>
+                {String(selectedPhoto + 1).padStart(2, "0")} /{" "}
+                {String(birthdayConfig.photos.length).padStart(2, "0")}
+              </span>
+
+              <p>A beautiful memory of {birthdayConfig.name} ❤️</p>
+
+              <span>✦ CELEBRATE LIFE ✦</span>
+            </div>
+
+            {/* Birthday message */}
+            <motion.div
+              className="preview-celebration"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+            >
+              ✨ Made with love, just for you ✨
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </main>
   );
 }
