@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { birthdayConfig } from "@/config/birthday";
 import { useEffect, useState } from "react";
+import { birthdayThemes } from "@/config/themes";
 
 const particles = Array.from({ length: 25 }, (_, i) => ({
   id: i,
@@ -28,7 +29,9 @@ export default function BirthdayPage() {
     });
   };
   const [selectedPhoto, setSelectedPhoto] = useState<number | null>(null);
+  const [activeTheme, setActiveTheme] = useState(birthdayThemes[0]);
 
+  const [isThemeReady, setIsThemeReady] = useState(false);
   const closePreview = () => setSelectedPhoto(null);
 
   const showPrevious = () => {
@@ -63,28 +66,50 @@ export default function BirthdayPage() {
       document.body.style.overflow = "";
     };
   }, [selectedPhoto]);
+
+  useEffect(() => {
+    const randomIndex = Math.floor(Math.random() * birthdayThemes.length);
+
+    setActiveTheme(birthdayThemes[randomIndex]);
+    setIsThemeReady(true);
+  }, []);
   return (
-    <main>
+    <main
+      className="birthday-website"
+      data-animation={activeTheme.animation}
+      style={
+        {
+          "--birthday-bg": activeTheme.background,
+          "--birthday-text": activeTheme.foreground,
+          "--birthday-accent": activeTheme.accent,
+          "--birthday-glow": activeTheme.glow,
+          "--birthday-gallery": activeTheme.gallery,
+          "--birthday-gallery-text": activeTheme.galleryText,
+        } as React.CSSProperties
+      }
+    >
       {/* HERO SECTION */}
-      <section className="hero">
+      <section className={`hero ${isThemeReady ? "theme-ready" : ""}`}>
         <div className="hero-noise" />
 
         <div className="hero-glow hero-glow-one" />
         <div className="hero-glow hero-glow-two" />
 
         <div className="particles">
-          {particles.map((particle) => (
+          {Array.from({ length: 35 }).map((_, i) => (
             <span
-              key={particle.id}
+              key={`${activeTheme.name}-${i}`}
               className="particle"
               style={{
-                left: particle.left,
-                animationDelay: particle.delay,
-                animationDuration: particle.duration,
-                width: particle.size,
-                height: particle.size,
+                left: `${(i * 37 + 13) % 100}%`,
+                animationDelay: `${(i % 8) * 0.4}s`,
+                animationDuration: `${5 + (i % 5)}s`,
+                width: `${3 + (i % 4)}px`,
+                height: `${3 + (i % 4)}px`,
               }}
-            />
+            >
+              {activeTheme.particles[i % activeTheme.particles.length]}
+            </span>
           ))}
         </div>
 
@@ -96,7 +121,9 @@ export default function BirthdayPage() {
 
           <span className="nav-date">{birthdayConfig.dateLabel}</span>
         </nav>
-
+        <div className="theme-label">
+          ✦ {activeTheme.name.toUpperCase()} EDITION
+        </div>
         <div className="hero-content">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -157,7 +184,11 @@ export default function BirthdayPage() {
       </section>
 
       {/* ABOUT / PHOTO GALLERY */}
-      <section className="about-section" id="about">
+      <section
+        className="about-section"
+        id="about"
+        data-animation={activeTheme.animation}
+      >
         <div className="section-container">
           <motion.div
             initial={{ opacity: 0, y: 35 }}
@@ -251,16 +282,16 @@ export default function BirthdayPage() {
           >
             {/* Birthday poppers */}
             <div className="preview-poppers">
-              {Array.from({ length: 32 }).map((_, i) => (
+              {Array.from({ length: 18 }).map((_, i) => (
                 <span
                   key={i}
                   style={{
-                    left: `${(i * 37 + 13) % 100}%`,
-                    animationDelay: `${(i % 8) * 0.08}s`,
-                    animationDuration: `${2.5 + (i % 4) * 0.4}s`,
+                    left: `${(i * 37) % 100}%`,
+                    animationDelay: `${(i % 6) * 0.45}s`,
+                    animationDuration: `${2.5 + (i % 4) * 0.5}s`,
                   }}
                 >
-                  {["🎉", "✨", "🎊", "💛", "⭐", "🥳"][i % 6]}
+                  {activeTheme.particles[i % activeTheme.particles.length]}
                 </span>
               ))}
             </div>
