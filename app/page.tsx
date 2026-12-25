@@ -13,6 +13,7 @@ import {
 import { birthdayConfig } from "@/config/birthday";
 import { useEffect, useState } from "react";
 import { birthdayThemes } from "@/config/themes";
+import MusicPlayer from "@/components/MusicPlayer";
 
 const particles = Array.from({ length: 25 }, (_, i) => ({
   id: i,
@@ -382,6 +383,7 @@ export default function BirthdayPage() {
           </motion.div>
         )}
       </AnimatePresence>
+      <MusicPlayer />
     </main>
   );
 }
