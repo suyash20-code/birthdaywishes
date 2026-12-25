@@ -18,7 +18,7 @@ export const birthdayThemes = [
     glow: "#8b5cf6",
     gallery: "#f2edfa",
     galleryText: "#241535",
-    animation: "sparkle",
+    animation: "float",
     particles: ["💜", "✨", "⭐", "✦"],
   },
   {
@@ -51,7 +51,7 @@ export const birthdayThemes = [
     glow: "#3b9b65",
     gallery: "#eff7ed",
     galleryText: "#172d20",
-    animation: "glow",
+    animation: "float",
     particles: ["🌿", "✨", "💚", "⭐"],
   },
   {
