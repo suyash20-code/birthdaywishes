@@ -1,5 +1,5 @@
 export const birthdayConfig = {
-  name: "Suyash",
+  name: "Akansha",
 
   description:
     "Today is all about celebrating you, your beautiful journey, and all the wonderful memories yet to come. May this year bring endless happiness, success, and unforgettable moments.",
